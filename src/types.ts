@@ -94,6 +94,8 @@ export interface ClientPurchaseBatch {
 
 export type CatalogViewMode = 'full_list' | 'quick_table';
 
+export type CatalogGridColumns = 2 | 3 | 4;
+
 export type TableViewMode = 'full_list' | 'table';
 
 export type SortField = 'code' | 'description' | 'price-asc' | 'price-desc' | 'unit-price-asc' | 'most-ordered' | 'category' | 'supplier';

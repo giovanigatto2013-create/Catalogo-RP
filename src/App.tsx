@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useDeferredValue } from 'react';
-import { Product, CartItem, FilterState, SortField, ActiveTab, SavedCatalogPdf, Client, CatalogViewMode, TableViewMode } from './types';
+import { Product, CartItem, FilterState, SortField, ActiveTab, SavedCatalogPdf, Client, CatalogViewMode, CatalogGridColumns, TableViewMode } from './types';
 import { normalizeText, formatBRL, cleanSearchQuery, extractSearchableWords } from './utils/parser';
 import { useTheme } from './utils/theme';
 import { getCachedProducts, saveCachedProducts } from './utils/dbStorage';
@@ -83,6 +83,26 @@ export default function App() {
       return 'full_list';
     }
   });
+
+  const [catalogGridColumns, setCatalogGridColumns] = useState<CatalogGridColumns>(() => {
+    try {
+      const saved = localStorage.getItem('catalogo_reval_catalog_grid_columns');
+      if (saved === '3') return 3;
+      if (saved === '4') return 4;
+      return 2;
+    } catch {
+      return 2;
+    }
+  });
+
+  const handleCatalogGridColumnsChange = useCallback((cols: CatalogGridColumns) => {
+    setCatalogGridColumns(cols);
+    try {
+      localStorage.setItem('catalogo_reval_catalog_grid_columns', String(cols));
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   const [ordersViewMode, setOrdersViewMode] = useState<TableViewMode>(() => {
     try {
@@ -1650,10 +1670,16 @@ export default function App() {
             {paginatedProducts.length > 0 ? (
               <>
                 {catalogViewMode === 'full_list' ? (
-                  /* Modo Lista Completa: 2 cards per row on desktop/tablet, 1 on mobile */
+                  /* Modo Lista Completa: 2, 3 ou 4 colunas configuráveis */
                   <div
                     id="products-catalog-grid"
-                    className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start"
+                    className={`grid ${
+                      catalogGridColumns === 4
+                        ? 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5 lg:gap-4 items-stretch'
+                        : catalogGridColumns === 3
+                        ? 'grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 lg:gap-5 items-stretch'
+                        : 'grid-cols-1 md:grid-cols-2 gap-8 items-start'
+                    }`}
                   >
                     {paginatedProducts.map((product) => (
                       <ProductCard
@@ -1663,6 +1689,7 @@ export default function App() {
                         isLowestUnitPrice={lowestUnitPriceCodes.has(product.code)}
                         isOutOfStock={outOfStockCodes.has(product.code)}
                         isPurchasedByCustomer={customerPurchasedCodes.has(String(product.code).trim())}
+                        gridColumns={catalogGridColumns}
                         onAddToCart={handleAddToCart}
                         onUpdateQty={handleSetQuantity}
                         onRemoveFromCart={handleRemoveItem}
@@ -1866,6 +1893,8 @@ export default function App() {
         totalClients={clients.length}
         lastClientsSync={lastClientsSync}
         onOpenPasteCodesModal={() => setIsPasteCodesModalOpen(true)}
+        gridColumns={catalogGridColumns}
+        onGridColumnsChange={handleCatalogGridColumnsChange}
       />
 
       {/* Modal: Colar Códigos e Gerar Catálogo na Aba de Produtos */}

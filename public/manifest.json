@@ -9,7 +9,7 @@
   "display_override": ["standalone", "window-controls-overlay", "minimal-ui"],
   "orientation": "portrait-primary",
   "background_color": "#ffffff",
-  "theme_color": "#1E3A8A",
+  "theme_color": "#DC2626",
   "categories": ["shopping", "business", "productivity"],
   "prefer_related_applications": false,
   "icons": [

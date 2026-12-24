@@ -1,5 +1,5 @@
 // Service Worker for Catálogo Reval PWA
-const CACHE_NAME = 'reval-catalog-v3';
+const CACHE_NAME = 'reval-catalog-v4';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

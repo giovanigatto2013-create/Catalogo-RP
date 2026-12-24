@@ -52,7 +52,7 @@ export const Header: React.FC<HeaderProps> = ({
               className="w-9 h-9 rounded-xl bg-white p-0.5 shadow-md shadow-black/20 flex items-center justify-center shrink-0 overflow-hidden hover:opacity-90 active:scale-95 transition-all cursor-pointer border border-white/20"
             >
               <img
-                src="/favicon.svg"
+                src="/favicon.svg?v=4"
                 alt="Logo Reval"
                 className="w-full h-full object-contain"
                 referrerPolicy="no-referrer"

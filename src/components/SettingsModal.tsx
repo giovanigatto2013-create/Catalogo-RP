@@ -25,6 +25,7 @@ import {
   Search,
 } from 'lucide-react';
 import { ThemeMode } from '../utils/theme';
+import { CatalogGridColumns } from '../types';
 import { usePwaInstall } from '../utils/usePwaInstall';
 import {
   VocabularyConfig,
@@ -63,6 +64,8 @@ interface SettingsModalProps {
   totalClients?: number;
   lastClientsSync?: string | Date | null;
   onOpenPasteCodesModal?: () => void;
+  gridColumns?: CatalogGridColumns;
+  onGridColumnsChange?: (cols: CatalogGridColumns) => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -79,6 +82,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   totalClients,
   lastClientsSync,
   onOpenPasteCodesModal,
+  gridColumns = 2,
+  onGridColumnsChange,
 }) => {
   const { isInstallable, isInstalled, triggerInstall } = usePwaInstall();
   const [installSuccess, setInstallSuccess] = useState(false);
@@ -631,6 +636,59 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               </div>
 
+              {/* Layout de Colunas do Catálogo */}
+              {onGridColumnsChange && (
+                <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3.5 hover:border-slate-300 dark:hover:border-slate-700 transition-all">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <h5 className="text-sm font-black text-slate-900 dark:text-white">
+                        Colunas do Catálogo
+                      </h5>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                        Escolha quantas colunas exibir. Ao aumentar, as imagens ficam mais compactas sem distorcer.
+                      </p>
+                    </div>
+                    <span className="text-[11px] font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-2.5 py-1 rounded-lg shrink-0">
+                      0{gridColumns} colunas
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {([2, 3, 4] as CatalogGridColumns[]).map((cols) => {
+                      const active = gridColumns === cols;
+                      return (
+                        <button
+                          key={cols}
+                          id={`btn-options-grid-cols-${cols}`}
+                          type="button"
+                          onClick={() => onGridColumnsChange(cols)}
+                          className={`flex flex-col items-center justify-center gap-2 p-3 rounded-xl border transition-all cursor-pointer ${
+                            active
+                              ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400 ring-2 ring-blue-600/30 font-bold shadow-xs'
+                              : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-750'
+                          }`}
+                        >
+                          <div className="flex items-center gap-1 h-6">
+                            {Array.from({ length: cols }).map((_, idx) => (
+                              <span
+                                key={idx}
+                                className={`h-5 rounded-xs transition-colors ${
+                                  cols === 4 ? 'w-2.5' : cols === 3 ? 'w-3' : 'w-4'
+                                } ${
+                                  active
+                                    ? 'bg-blue-600 dark:bg-blue-400'
+                                    : 'bg-slate-300 dark:bg-slate-600'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <span className="text-xs font-bold">0{cols} colunas</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {/* Colar Códigos e Gerar Catálogo Card */}
               <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4 hover:border-slate-300 dark:hover:border-slate-700 transition-all">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -839,6 +897,55 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </button>
                 </div>
               </div>
+
+              {/* Layout de Colunas do Catálogo */}
+              {onGridColumnsChange && (
+                <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <span className="text-xs uppercase font-bold text-slate-400 dark:text-slate-400 tracking-wider">
+                      Layout de Colunas
+                    </span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                      0{gridColumns} colunas
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {([2, 3, 4] as CatalogGridColumns[]).map((cols) => {
+                      const active = gridColumns === cols;
+                      return (
+                        <button
+                          key={cols}
+                          id={`btn-grid-cols-${cols}`}
+                          type="button"
+                          onClick={() => onGridColumnsChange(cols)}
+                          className={`flex flex-col items-center justify-center gap-2 p-3.5 rounded-xl border transition-all cursor-pointer ${
+                            active
+                              ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400 ring-2 ring-blue-600/30 font-bold shadow-xs'
+                              : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-750'
+                          }`}
+                        >
+                          <div className="flex items-center gap-1 h-7">
+                            {Array.from({ length: cols }).map((_, idx) => (
+                              <span
+                                key={idx}
+                                className={`h-6 rounded-xs transition-colors ${
+                                  cols === 4 ? 'w-2.5' : cols === 3 ? 'w-3' : 'w-4'
+                                } ${
+                                  active
+                                    ? 'bg-blue-600 dark:bg-blue-400'
+                                    : 'bg-slate-300 dark:bg-slate-600'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <span className="text-xs font-semibold">0{cols} colunas</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Smart Vocabulary Section */}
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
