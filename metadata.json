@@ -1,0 +1,8 @@
+{
+  "name": "Catálogo Reval",
+    "description": "Catálogo completo de produtos Reval com consulta de itens, filtros avançados por categoria/fornecedor, sacola de pedidos, gerador de catálogos em PDF com layouts personalizados e arquivo/organizador de PDFs salvos com filtros de nome e data.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
