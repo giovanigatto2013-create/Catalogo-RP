@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Filter, SlidersHorizontal, ChevronDown, ChevronUp, X, ShoppingBag, Check, Plus, Megaphone, Percent, DollarSign, Star, History } from 'lucide-react';
+import { Filter, SlidersHorizontal, ChevronDown, ChevronUp, X, ShoppingCart, Check, Plus, Megaphone, Percent, DollarSign, Star, History } from 'lucide-react';
 import { FilterState, PriceFilterMode, SortField } from '../types';
 import { SearchableSelect } from './SearchableSelect';
 import { getStatusBadges } from '../utils/statusBadgeHelper';
+import { formatBRL } from '../utils/parser';
 
 interface FilterBarProps {
   filters: FilterState;
@@ -19,6 +20,7 @@ interface FilterBarProps {
   totalPages?: number;
   onAddFilteredPagesToCart?: (pagesCount: number | 'all') => void;
   cartCount?: number;
+  cartTotal?: number;
   onAddAllFiltered?: () => void;
   filteredNotInCartCount?: number;
   isAllFilteredInCart?: boolean;
@@ -47,6 +49,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   totalPages = 1,
   onAddFilteredPagesToCart,
   cartCount = 0,
+  cartTotal = 0,
   onAddAllFiltered,
   filteredNotInCartCount = 0,
   isAllFilteredInCart = false,
@@ -89,6 +92,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   // Count active filters in the collapsible panel
   const activeCollapsibleCount = [
     Boolean(filters.category),
+    selectedSuppliersCount > 0,
+    selectedStatusesCount > 0,
     Boolean(filters.priceFilterValue?.trim()),
     filters.sort !== 'description',
   ].filter(Boolean).length;
@@ -141,10 +146,9 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   return (
     <nav className="relative z-30 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-xs transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
-        {/* Top bar with 4-button filter controls: 2 cols on mobile, 4 cols on tablet and PC */}
+        {/* Top bar with 2-column controls: Mostrar Filtros + Somente Sacola with partial total */}
         <div className="w-full">
-          {/* 4 buttons: 2 columns on mobile so labels are never truncated, 4 columns on tablet/PC */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 w-full">
+          <div className="grid grid-cols-2 gap-2 sm:gap-2.5 w-full">
             {/* 1. Toggle Button */}
             <button
               id="btn-toggle-filters-collapse"
@@ -161,7 +165,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">{isCollapsed ? 'Mostrar Filtros' : 'Recolher Filtros'}</span>
               </div>
-              
+
               <div className="flex items-center gap-1 shrink-0 ml-1">
                 {activeCollapsibleCount > 0 && (
                   <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-blue-600 text-white">
@@ -176,13 +180,86 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               </div>
             </button>
 
-            {/* 2. Filtro Fornecedor com seleção múltipla */}
-            <div className="w-full min-w-0">
+            {/* 2. Quick Filter: Somente Itens da Sacola + Valor Parcial */}
+            <button
+              id="btn-quick-filter-cart"
+              type="button"
+              onClick={() => onFilterChange({ onlyCart: !filters.onlyCart })}
+              className={`w-full h-9 flex items-center justify-between px-2.5 sm:px-3.5 rounded-lg text-xs font-bold transition-all cursor-pointer border select-none min-w-0 gap-1.5 ${
+                filters.onlyCart
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700 shadow-xs ring-2 ring-emerald-500/30'
+                  : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700'
+              }`}
+              title={
+                filters.onlyCart
+                  ? 'Filtro ativo: mostrando somente itens do carrinho. Clique para mostrar todos os produtos.'
+                  : 'Filtrar catálogo: mostrar somente itens do carrinho'
+              }
+            >
+              <div className="flex items-center gap-1.5 min-w-0 truncate">
+                <ShoppingCart
+                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 stroke-[2.2] ${
+                    filters.onlyCart ? 'text-white' : 'text-emerald-600 dark:text-emerald-400'
+                  }`}
+                />
+                <span className="truncate">Somente Carrinho</span>
+              </div>
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-1">
+                <span
+                  id="filter-bar-cart-subtotal"
+                  className={`text-[11px] sm:text-xs font-black tabular-nums whitespace-nowrap ${
+                    filters.onlyCart
+                      ? 'text-white'
+                      : 'text-emerald-700 dark:text-emerald-400'
+                  }`}
+                >
+                  {formatBRL(cartTotal)}
+                </span>
+                {cartCount > 0 ? (
+                  <span
+                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
+                      filters.onlyCart
+                        ? 'bg-white text-emerald-800'
+                        : 'bg-emerald-600 text-white'
+                    }`}
+                  >
+                    {cartCount}
+                  </span>
+                ) : (
+                  <span
+                    className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] font-black border transition-colors ${
+                      filters.onlyCart
+                        ? 'bg-white text-emerald-700 border-white shadow-2xs'
+                        : 'border-slate-300 dark:border-slate-600 text-slate-400 bg-white/60 dark:bg-slate-700/60'
+                    }`}
+                  >
+                    {filters.onlyCart ? <Check className="w-2.5 h-2.5 stroke-[3]" /> : '0'}
+                  </span>
+                )}
+              </div>
+            </button>
+          </div>
+        </div>
+
+        {/* Filters Selectors Row (Collapsible) */}
+        {!isCollapsed && (
+          <div className="animate-fade-in">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+              {/* Categoria */}
+              <SearchableSelect
+                id="select-filter-category"
+                label="Categoria"
+                value={filters.category}
+                options={categories}
+                placeholder="Digite o nome da categoria..."
+                allOptionLabel={`Todas as Categorias (${categories.length})`}
+                onChange={(val) => onFilterChange({ category: val })}
+              />
+
+              {/* Fornecedor com seleção múltipla */}
               <SearchableSelect
                 id="select-filter-supplier"
                 label="Fornecedor"
-                hideLabel={true}
-                compact={true}
                 multiple={true}
                 selectedValues={filters.selectedSuppliers || (filters.supplier ? [filters.supplier] : [])}
                 options={suppliers}
@@ -203,15 +280,11 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   });
                 }}
               />
-            </div>
 
-            {/* 3. Filtro Status com seleção múltipla */}
-            <div className="w-full min-w-0">
+              {/* Status com seleção múltipla */}
               <SearchableSelect
                 id="select-filter-status"
                 label="Status"
-                hideLabel={true}
-                compact={true}
                 multiple={true}
                 selectedValues={filters.selectedStatuses || []}
                 options={statuses}
@@ -249,73 +322,6 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                     selectedStatuses: newStatuses,
                   });
                 }}
-              />
-            </div>
-
-            {/* 4. Quick Filter: Somente Itens da Sacola */}
-            <button
-              id="btn-quick-filter-cart"
-              type="button"
-              onClick={() => onFilterChange({ onlyCart: !filters.onlyCart })}
-              className={`w-full h-9 flex items-center justify-between px-2.5 sm:px-3 rounded-lg text-xs font-bold transition-all cursor-pointer border select-none min-w-0 ${
-                filters.onlyCart
-                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700 shadow-xs ring-2 ring-emerald-500/30'
-                  : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700'
-              }`}
-              title={
-                filters.onlyCart
-                  ? 'Filtro ativo: mostrando somente itens da sacola. Clique para mostrar todos os produtos.'
-                  : 'Filtrar catálogo: mostrar somente itens da sacola'
-              }
-            >
-              <div className="flex items-center gap-1.5 min-w-0 truncate">
-                <ShoppingBag
-                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 stroke-[2.2] ${
-                    filters.onlyCart ? 'text-white' : 'text-emerald-600 dark:text-emerald-400'
-                  }`}
-                />
-                <span className="truncate">Somente Sacola</span>
-              </div>
-              <div className="flex items-center gap-1 shrink-0 ml-1">
-                {cartCount > 0 ? (
-                  <span
-                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
-                      filters.onlyCart
-                        ? 'bg-white text-emerald-800'
-                        : 'bg-emerald-600 text-white'
-                    }`}
-                  >
-                    {cartCount}
-                  </span>
-                ) : (
-                  <span
-                    className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] font-black border transition-colors ${
-                      filters.onlyCart
-                        ? 'bg-white text-emerald-700 border-white shadow-2xs'
-                        : 'border-slate-300 dark:border-slate-600 text-slate-400 bg-white/60 dark:bg-slate-700/60'
-                    }`}
-                  >
-                    {filters.onlyCart ? <Check className="w-2.5 h-2.5 stroke-[3]" /> : '0'}
-                  </span>
-                )}
-              </div>
-            </button>
-          </div>
-        </div>
-
-        {/* Filters Selectors Row (Collapsible) */}
-        {!isCollapsed && (
-          <div className="animate-fade-in">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-              {/* Categoria */}
-              <SearchableSelect
-                id="select-filter-category"
-                label="Categoria"
-                value={filters.category}
-                options={categories}
-                placeholder="Digite o nome da categoria..."
-                allOptionLabel={`Todas as Categorias (${categories.length})`}
-                onChange={(val) => onFilterChange({ category: val })}
               />
 
               {/* Filtro de Valores */}
@@ -383,11 +389,11 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 </div>
               </div>
 
-              {/* Sacola Filter */}
+              {/* Carrinho Filter */}
               <div className="flex flex-col gap-1">
                 <label className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-400 flex items-center gap-1">
-                  <ShoppingBag className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[2.2]" />
-                  <span>Sacola</span>
+                  <ShoppingCart className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[2.2]" />
+                  <span>Carrinho</span>
                 </label>
                 <div className="relative">
                   <select
@@ -398,7 +404,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   >
                     <option value="all">Todos os Produtos</option>
                     <option value="cart">
-                      Somente itens da sacola{cartCount > 0 ? ` (${cartCount})` : ''}
+                      Somente itens do carrinho{cartCount > 0 ? ` (${cartCount})` : ''}
                     </option>
                   </select>
                 </div>
@@ -435,7 +441,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               >
                 <div className="flex items-center gap-2 min-w-0 flex-wrap">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
-                    <ShoppingBag className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[2.2]" />
+                    <ShoppingCart className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[2.2]" />
                     <span>Incluir páginas na cesta:</span>
                   </div>
                   <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md border border-slate-200/80 dark:border-slate-700">
@@ -665,13 +671,13 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
             {filters.onlyCart && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-xs font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 shadow-2xs">
-                <ShoppingBag className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span>Somente itens da sacola ({totalResults})</span>
+                <ShoppingCart className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span>Somente itens do carrinho ({totalResults})</span>
                 <button
                   type="button"
                   onClick={() => onFilterChange({ onlyCart: false })}
                   className="hover:text-emerald-950 dark:hover:text-emerald-100 cursor-pointer p-0.5 ml-0.5"
-                  title="Remover filtro de sacola"
+                  title="Remover filtro de carrinho"
                 >
                   <X className="w-3 h-3" />
                 </button>

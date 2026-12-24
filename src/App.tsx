@@ -43,6 +43,7 @@ import { SavedPdfsArchive } from './components/SavedPdfsArchive';
 import { ClientsView } from './components/ClientsView';
 import { PurchasesView } from './components/PurchasesView';
 import { DraftsView } from './components/DraftsView';
+import { ClientPurchaseHistoryModal } from './components/ClientPurchaseHistoryModal';
 import { PasteCodesCatalogModal } from './components/PasteCodesCatalogModal';
 import { ProductScrollNavigator } from './components/ProductScrollNavigator';
 import { SmartVocabularyOverlay } from './components/SmartVocabularyOverlay';
@@ -213,6 +214,7 @@ export default function App() {
   });
 
   const [purchasesVersion, setPurchasesVersion] = useState<number>(0);
+  const [isClientHistoryModalOpen, setIsClientHistoryModalOpen] = useState(false);
 
   // Computa os códigos de produtos já comprados pelo cliente ativo usando a aba/dados de Comprados
   const customerPurchasedCodes = useMemo(() => {
@@ -1625,6 +1627,7 @@ export default function App() {
             totalPages={totalPages}
             onAddFilteredPagesToCart={handleAddFilteredPagesToCart}
             cartCount={cart.length}
+            cartTotal={cartTotal}
             onAddAllFiltered={handleAddAllFilteredToCart}
             filteredNotInCartCount={filteredNotInCartCount}
             isAllFilteredInCart={isAllFilteredInCart}
@@ -1653,6 +1656,11 @@ export default function App() {
               onToggleCustomerHistory={() =>
                 handleFilterChange({ onlyCustomerHistory: !filters.onlyCustomerHistory })
               }
+              onOpenClientPurchases={() => {
+                if (selectedOrderClient) {
+                  setIsClientHistoryModalOpen(true);
+                }
+              }}
               isUnitPriceSortActive={filters.sort === 'unit-price-asc'}
               onToggleUnitPriceSort={() =>
                 handleFilterChange({
@@ -1903,6 +1911,19 @@ export default function App() {
         onClose={() => setIsPasteCodesModalOpen(false)}
         products={products}
         onGenerateCatalog={handleGenerateCatalogFromPastedCodes}
+      />
+
+      {/* Modal: Histórico de Compras do Cliente Selecionado */}
+      <ClientPurchaseHistoryModal
+        client={selectedOrderClient}
+        isOpen={isClientHistoryModalOpen}
+        purchasesVersion={purchasesVersion}
+        onClose={() => setIsClientHistoryModalOpen(false)}
+        onOpenPurchasesForClient={(client) => {
+          setIsClientHistoryModalOpen(false);
+          handleOpenPurchasesForClient(client);
+        }}
+        onPurchasesChanged={() => setPurchasesVersion((v) => v + 1)}
       />
 
       {/* Floating scroll navigator appearing when clicking/interacting with scrollbar */}

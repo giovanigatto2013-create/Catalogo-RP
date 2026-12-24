@@ -15,6 +15,7 @@ interface CatalogSearchBarProps {
   customerPurchasedCount?: number;
   onlyCustomerHistory?: boolean;
   onToggleCustomerHistory?: () => void;
+  onOpenClientPurchases?: () => void;
   isUnitPriceSortActive?: boolean;
   onToggleUnitPriceSort?: () => void;
   isMostOrderedSortActive?: boolean;
@@ -32,6 +33,7 @@ export const CatalogSearchBar: React.FC<CatalogSearchBarProps> = ({
   customerPurchasedCount = 0,
   onlyCustomerHistory = false,
   onToggleCustomerHistory,
+  onOpenClientPurchases,
   isUnitPriceSortActive = false,
   onToggleUnitPriceSort,
   isMostOrderedSortActive = false,
@@ -281,37 +283,49 @@ export const CatalogSearchBar: React.FC<CatalogSearchBarProps> = ({
           )}
 
           {hasSelectedClient && onToggleCustomerHistory && (
-            <button
-              id="btn-quick-filter-history"
-              type="button"
-              onClick={onToggleCustomerHistory}
-              className={`shrink-0 h-10 sm:h-11 px-2.5 sm:px-3 rounded-xl text-xs font-bold transition-all cursor-pointer border select-none flex items-center gap-1.5 shadow-xs whitespace-nowrap ${
+            <div
+              className={`shrink-0 h-10 sm:h-11 pl-1.5 pr-2.5 sm:pr-3 rounded-xl text-xs font-bold transition-all border select-none flex items-center gap-1.5 shadow-xs whitespace-nowrap ${
                 onlyCustomerHistory
                   ? 'bg-cyan-600 hover:bg-cyan-700 text-white border-cyan-500 ring-2 ring-cyan-400/40'
                   : 'bg-cyan-50/80 dark:bg-cyan-950/40 hover:bg-cyan-100 dark:hover:bg-cyan-900/60 text-cyan-800 dark:text-cyan-200 border-cyan-300 dark:border-cyan-700/80'
               }`}
-              title={
-                onlyCustomerHistory
-                  ? `Filtro ativo: mostrando somente itens do histórico de ${selectedClientName || 'cliente'}. Clique para mostrar todos os produtos.`
-                  : `Filtrar catálogo: mostrar somente itens que ${selectedClientName || 'o cliente'} já comprou no histórico`
-              }
             >
-              <History
-                className={`w-4 h-4 shrink-0 stroke-[2.2] ${
-                  onlyCustomerHistory ? 'text-white' : 'text-cyan-600 dark:text-cyan-400'
-                }`}
-              />
-              <span>Histórico</span>
-              <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] font-black leading-tight ${
-                  onlyCustomerHistory
-                    ? 'bg-white text-cyan-800'
-                    : 'bg-cyan-600 text-white'
-                }`}
+              <button
+                id="btn-customer-history-peek"
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenClientPurchases?.();
+                }}
+                aria-label={`Abrir produtos comprados por ${selectedClientName || 'cliente'}`}
+                title={`Abrir produtos comprados por ${selectedClientName || 'cliente'}`}
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 active:scale-95 text-white shadow-xs flex items-center justify-center transition-all cursor-pointer shrink-0"
               >
-                {customerPurchasedCount}
-              </span>
-            </button>
+                <History className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />
+              </button>
+              <button
+                id="btn-quick-filter-history"
+                type="button"
+                onClick={onToggleCustomerHistory}
+                className="flex items-center gap-1.5 h-full cursor-pointer"
+                title={
+                  onlyCustomerHistory
+                    ? `Filtro ativo: mostrando somente itens do histórico de ${selectedClientName || 'cliente'}. Clique para mostrar todos os produtos.`
+                    : `Filtrar catálogo: mostrar somente itens que ${selectedClientName || 'o cliente'} já comprou no histórico`
+                }
+              >
+                <span>Histórico</span>
+                <span
+                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-black leading-tight ${
+                    onlyCustomerHistory
+                      ? 'bg-white text-cyan-800'
+                      : 'bg-cyan-600 text-white'
+                  }`}
+                >
+                  {customerPurchasedCount}
+                </span>
+              </button>
+            </div>
           )}
         </div>
       )}

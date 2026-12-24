@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShoppingBag, LayoutGrid, FileText, Users, Table, PackageCheck, FileEdit } from 'lucide-react';
+import { ShoppingCart, LayoutGrid, FileText, Users, Table, PackageCheck, FileEdit } from 'lucide-react';
 import { formatBRL } from '../utils/parser';
 import { ThemeMode } from '../utils/theme';
 import { ActiveTab, CatalogViewMode } from '../types';
@@ -113,7 +113,7 @@ export const Header: React.FC<HeaderProps> = ({
                   cartCount > 0 ? 'border-emerald-400/50 bg-white/15' : 'border-white/30'
                 } p-2 rounded-xl transition-all flex items-center gap-1.5 text-white font-bold text-xs shadow-xs group cursor-pointer active:scale-95 shrink-0`}
               >
-                <ShoppingBag
+                <ShoppingCart
                   className={`w-4 h-4 ${
                     cartCount > 0 ? 'text-emerald-400 stroke-[2.5]' : 'text-white'
                   } group-hover:scale-110 transition-transform`}
@@ -245,7 +245,7 @@ export const Header: React.FC<HeaderProps> = ({
                 cartCount > 0 ? 'border-emerald-400/50 bg-white/15' : 'border-white/30'
               } p-2 rounded-xl transition-all flex items-center justify-center text-white shadow-xs group cursor-pointer active:scale-95 shrink-0`}
             >
-              <ShoppingBag
+              <ShoppingCart
                 className={`w-4.5 h-4.5 md:w-5 md:h-5 ${
                   cartCount > 0 ? 'text-emerald-400 stroke-[2.5]' : 'text-white'
                 } group-hover:scale-110 transition-transform`}
