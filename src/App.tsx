@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { ShoppingCart, X, CheckCircle2, FileText, PackageX, Search } from 'lucide-react';
+import { ShoppingCart, X, CheckCircle2, FileText, PackageX, Search, Settings } from 'lucide-react';
 import {
   ActiveTab,
   CartItem,
@@ -1253,6 +1253,25 @@ export default function App() {
           )}
         </main>
       )}
+
+      {/* Footer with Configurações button */}
+      <footer className="w-full py-6 px-4 sm:px-6 lg:px-8 border-t border-slate-200/80 dark:border-slate-800/80 bg-[#F1F5F9] dark:bg-slate-950 transition-colors">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <button
+            id="btn-open-settings-footer"
+            type="button"
+            onClick={() => setIsSettingsOpen(true)}
+            aria-label="Configurações"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 shadow-xs text-sm font-bold transition-all active:scale-95 cursor-pointer"
+          >
+            <Settings className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
+            <span>Configurações</span>
+          </button>
+          <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            BASE DE DADOS: PLANILHA REVAL ATIVA
+          </span>
+        </div>
+      </footer>
 
       {/* Drawers & Modals */}
       <CartDrawer

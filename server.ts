@@ -1,4 +1,4 @@
-import express, { Request, Response } from 'express';
+import express, { type Request, type Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -802,15 +802,24 @@ async function createApp() {
     res.json({ code, isOutOfStock, codes: stockCodes });
   });
 
+  const distDir = path.join(__dirname, 'dist');
+  let usingViteDev = false;
+
   if (!IS_PROD) {
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distDir = path.join(__dirname, 'dist');
+    try {
+      const { createServer: createViteServer } = await import('vite');
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      });
+      app.use(vite.middlewares);
+      usingViteDev = true;
+    } catch (err) {
+      console.warn('Vite dev server unavailable, falling back to static dist/:', err);
+    }
+  }
+
+  if (!usingViteDev) {
     app.use(express.static(distDir));
     app.use((req: Request, res: Response) => {
       if (req.method === 'GET' && !req.path.startsWith('/api/')) {
