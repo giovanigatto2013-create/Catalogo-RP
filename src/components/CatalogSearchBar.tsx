@@ -42,6 +42,15 @@ export const CatalogSearchBar: React.FC<CatalogSearchBarProps> = ({
   const [localVal, setLocalVal] = useState<string>(value);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const stickyWrapperRef = useRef<HTMLDivElement>(null);
+  const [headerHeight, setHeaderHeight] = useState<number>(() => {
+    if (typeof document !== 'undefined') {
+      const header = document.querySelector('header');
+      if (header) return Math.max(0, Math.floor(header.getBoundingClientRect().height));
+    }
+    return typeof window !== 'undefined' && window.innerWidth < 640 ? 96 : 58;
+  });
+  const [isStuck, setIsStuck] = useState<boolean>(false);
   const [isMobile, setIsMobile] = useState<boolean>(
     () => typeof window !== 'undefined' && window.innerWidth < 640
   );
@@ -53,6 +62,48 @@ export const CatalogSearchBar: React.FC<CatalogSearchBarProps> = ({
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  // Keep sticky top offset flush below the sticky <header> on all screen sizes
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const headerEl = document.querySelector('header');
+
+    const updateHeaderHeight = () => {
+      if (headerEl) {
+        setHeaderHeight(Math.max(0, Math.floor(headerEl.getBoundingClientRect().height)));
+      }
+    };
+
+    updateHeaderHeight();
+
+    let observer: ResizeObserver | null = null;
+    if (headerEl && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateHeaderHeight);
+      observer.observe(headerEl);
+    }
+
+    window.addEventListener('resize', updateHeaderHeight);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateHeaderHeight);
+    };
+  }, []);
+
+  // Track when the search bar is pinned so we can apply a crisp bottom separator
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const handleScroll = () => {
+      const el = stickyWrapperRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      setIsStuck(window.scrollY > 4 && rect.top <= headerHeight + 1);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [headerHeight]);
 
   // Sync with external changes (e.g. clear filters)
   useEffect(() => {
@@ -100,9 +151,18 @@ export const CatalogSearchBar: React.FC<CatalogSearchBarProps> = ({
     (hasSelectedClient && Boolean(onToggleCustomerHistory));
 
   return (
-    <div className="relative w-full mb-6 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2.5">
-      {/* Row 2 on mobile (order-2), Left on desktop (sm:order-1): Search bar + compact mobile count beside it */}
-      <div className="order-2 sm:order-1 flex items-center gap-1.5 sm:gap-0 flex-1 min-w-0">
+    <div
+      ref={stickyWrapperRef}
+      style={{ top: `${headerHeight}px` }}
+      className={`sticky z-20 w-full transition-[background-color,box-shadow,border-color] duration-150 ${
+        isStuck
+          ? 'bg-[#F1F5F9]/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800 shadow-sm'
+          : 'bg-[#F1F5F9] dark:bg-slate-950 border-b border-transparent'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-3.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2.5">
+        {/* Row 2 on mobile (order-2), Left on desktop (sm:order-1): Search bar + compact mobile count beside it */}
+        <div className="order-2 sm:order-1 flex items-center gap-1.5 sm:gap-0 flex-1 min-w-0">
         <div
           id="catalog-search-bar-container"
           className="relative flex-1 min-w-0 flex items-center bg-white dark:bg-slate-900 rounded-2xl border-2 border-slate-200/90 dark:border-slate-800 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 focus-within:border-blue-600 dark:focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/15 transition-all p-1.5 sm:p-2 z-20"
@@ -329,6 +389,7 @@ export const CatalogSearchBar: React.FC<CatalogSearchBarProps> = ({
           )}
         </div>
       )}
+      </div>
     </div>
   );
 };

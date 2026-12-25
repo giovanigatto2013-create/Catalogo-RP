@@ -3,44 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Catálogo Reval - Catálogo de Produtos</title>
-    <meta name="description" content="Catálogo completo de produtos Reval para consulta e pedidos com cálculo automático de preço unitário." />
+    <title>Catálogo Reval</title>
+    <meta
+      name="description"
+      content="Catálogo digital de produtos, clientes, pedidos e histórico de compras."
+    />
+    <meta property="og:title" content="Catálogo Reval" />
+    <meta
+      property="og:description"
+      content="Catálogo digital de produtos, clientes, pedidos e histórico de compras."
+    />
     <meta name="theme-color" content="#DC2626" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Catálogo Reval" />
-
-    <!-- Icons & Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=4" />
-    <link rel="shortcut icon" href="/favicon.ico?v=4" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=4" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=4" />
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=4" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png?v=4" />
-    <link rel="icon" type="image/png" sizes="144x144" href="/icon-144.png?v=4" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=4" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png?v=4" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" />
+    <link rel="apple-touch-icon" href="/favicon.svg?v=4" />
     <link rel="manifest" href="/manifest.json?v=4" />
-
-    <!-- Open Graph & Meta Tags -->
-    <meta property="og:title" content="Catálogo Reval - Catálogo de Produtos" />
-    <meta property="og:description" content="Catálogo completo de produtos Reval para consulta e pedidos com cálculo automático de preço unitário." />
-    <meta property="og:image" content="/icon-512.png?v=4" />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:image" content="/icon-512.png?v=4" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <script>
+      try {
+        var t = localStorage.getItem('catalogo_reval_theme_mode');
+        var isDark =
+          t === 'dark' ||
+          (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      } catch (e) {}
+    </script>
   </head>
-  <body class="bg-slate-100/60 font-['Plus_Jakarta_Sans',sans-serif]">
+  <body class="bg-[#F1F5F9] dark:bg-slate-950 text-[#1E293B] dark:text-slate-100 antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
